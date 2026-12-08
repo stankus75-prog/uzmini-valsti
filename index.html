@@ -37,6 +37,13 @@ input{width:90px;text-align:center;text-transform:uppercase;border:2px solid #60
 #score{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;color:var(--muted);margin-top:20px}#turnStatus{width:100%;text-align:center;color:var(--gold);font-weight:800}
 #score strong{color:var(--ink)}
 .small{font-size:.9rem;color:var(--muted);text-align:center;margin-top:16px}
+#flagDisplay{font-size:clamp(6rem,22vw,11rem);text-align:center;line-height:1.25;margin:18px auto;filter:drop-shadow(0 8px 12px #0007)}
+#flagTiles{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:18px auto;max-width:850px}
+.flag-tile{width:clamp(30px,5.3vw,48px);height:clamp(42px,6.5vw,56px);display:grid;place-items:center;border-radius:9px;background:#314966;border:2px solid #526b89;color:#fff;font-size:clamp(1rem,2.8vw,1.45rem);font-weight:850}
+.flag-tile.revealed{background:#e8f3f4;color:#142a36;border-color:#e8f3f4}
+.flag-tile.space{background:transparent;border:0;width:13px}
+#flagInputArea{text-align:center}
+#flagFeedback{min-height:28px;margin:12px 0;color:var(--gold);font-weight:750}
 #mapStage{background:#000;border:1px solid #4a5a70;border-radius:18px;min-height:300px;height:clamp(260px,42vw,430px);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:12px 0}
 #countrySvg{width:100%;height:100%;max-height:430px}
 #countryPath{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -60,7 +67,14 @@ input{width:90px;text-align:center;text-transform:uppercase;border:2px solid #60
 #clubInputArea{display:none;text-align:center}
 #clubFeedback{min-height:28px;margin:12px 0;color:var(--gold);font-weight:750}
 
-@media(max-width:520px){body{padding:10px}.panel{padding:14px}#mapOptions{gap:8px}.option{padding:10px 7px;min-height:54px}#mapStage{min-height:240px}}
+@media(max-width:520px){body{padding:10px}.panel{padding:14px}#mapOptions{gap:8px}.option{padding:10px 7px;min-height:54px}#flagDisplay{font-size:clamp(6rem,22vw,11rem);text-align:center;line-height:1.25;margin:18px auto;filter:drop-shadow(0 8px 12px #0007)}
+#flagTiles{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:18px auto;max-width:850px}
+.flag-tile{width:clamp(30px,5.3vw,48px);height:clamp(42px,6.5vw,56px);display:grid;place-items:center;border-radius:9px;background:#314966;border:2px solid #526b89;color:#fff;font-size:clamp(1rem,2.8vw,1.45rem);font-weight:850}
+.flag-tile.revealed{background:#e8f3f4;color:#142a36;border-color:#e8f3f4}
+.flag-tile.space{background:transparent;border:0;width:13px}
+#flagInputArea{text-align:center}
+#flagFeedback{min-height:28px;margin:12px 0;color:var(--gold);font-weight:750}
+#mapStage{min-height:240px}}
 
 body { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 @supports (padding: env(safe-area-inset-top)) {
@@ -79,11 +93,12 @@ body { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 <main>
 <header>
 <h1>🌍 Uzmini valsti!</h1>
-<p class="sub">Trīs spēles režīmi: valstu burti, valstu kontūras un futbola klubi. Katrs spēlētājs spēlē 10 jautājumus pēc kārtas.</p>
+<p class="sub">Četri spēles režīmi: valstu burti, karogi, valstu kontūras un futbola klubi. Katrs spēlētājs spēlē 10 jautājumus pēc kārtas.</p>
 </header>
 <nav class="modebar" aria-label="Spēles režīmi">
 <button id="lettersTab" class="active">🔤 Burtu minēšana</button>
 <button id="outlineTab">🗺️ Valstu kontūras</button>
+<button id="flagsTab">🏳️ Karogi</button>
 <button id="clubsTab">⚽ Futbola klubi</button>
 </nav>
 <section class="panel">
@@ -124,6 +139,18 @@ body { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 <div id="mapControls" class="row"><button id="mapNext" class="secondary hidden">Nākamā kārta</button></div>
 <div class="small">Jums ir 10 sekundes, lai izvēlētos vienu no četriem variantiem. Pareiza atbilde dod punktu. Katram spēlētājam ir 10 jautājumi pēc kārtas; pēc tam ar “JAUNS” sāk nākamais spēlētājs.</div>
 </div>
+<div id="flagsMode" class="mode">
+<div class="row"><button id="flagStart">JAUNS</button><button id="flagReset" class="secondary">Sākt no jauna</button></div>
+<div id="flagPhase">Nospiediet “JAUNS”, lai sāktu karogu minēšanu.</div>
+<div id="flagTimer">00:30</div>
+<div id="flagDisplay" role="img" aria-label="Valsts karogs">🏳️</div>
+<div id="flagTiles" aria-label="Paslēpts valsts nosaukums"></div>
+<div id="flagInstructions" class="small">Atpazīsti valsts karogu! Ieraksti nosaukuma burtus pa vienam. Pareizs burts atklāj visas tā vietas. Atbilžu variantu nav.</div>
+<div id="flagInputArea">
+<div class="row"><label for="flagLetter">Ievadi burtu:</label><input id="flagLetter" maxlength="1" autocomplete="off" aria-label="Valsts nosaukuma burts"><button id="flagReveal">Atklāt burtu</button></div>
+<div id="flagFeedback"></div>
+</div>
+</div>
 <div id="clubsMode" class="mode">
 <div class="row"><button id="clubStart">JAUNS</button><button id="clubReset" class="secondary">Sākt no jauna</button></div>
 <div id="clubPhase">Nospiediet “JAUNS”, lai parādītu nejauša futbola kluba emblēmu.</div>
@@ -140,7 +167,7 @@ body { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
 </div>
 <div id="clubFeedback"></div>
 </div>
-<div class="small">30 sekundes katram jautājumam · 10 jautājumi katram spēlētājam · Piecas Eiropas Top 5 līgas</div>
+<div class="small">30 sekundes katram jautājumam · 10 jautājumi katram spēlētājam · Eiropas līgas: Anglija, Spānija, Vācija, Itālija, Francija, Nīderlande, Beļģija un Portugāle, kā arī Championship</div>
 </div>
 <div id="score">
 <span id="turnStatus">Spēlētājs Nr. 1 · jautājums 0/10</span>
@@ -202,13 +229,16 @@ const letterCountries = [
 function switchMode(which){
   $("lettersMode").classList.toggle("active",which==="letters");
   $("outlineMode").classList.toggle("active",which==="outline");
+  $("flagsMode").classList.toggle("active",which==="flags");
   $("clubsMode").classList.toggle("active",which==="clubs");
   $("lettersTab").classList.toggle("active",which==="letters");
   $("outlineTab").classList.toggle("active",which==="outline");
+  $("flagsTab").classList.toggle("active",which==="flags");
   $("clubsTab").classList.toggle("active",which==="clubs");
 }
 $("lettersTab").onclick=()=>switchMode("letters");
 $("outlineTab").onclick=()=>switchMode("outline");
+$("flagsTab").onclick=()=>switchMode("flags");
 $("clubsTab").onclick=()=>switchMode("clubs");
 
 function stopLetterTimer(){if(letterTimer){clearInterval(letterTimer);letterTimer=null;}}
@@ -236,7 +266,7 @@ function startLetterRound(){
   $("guess-area").style.display="none";$("feedback").textContent="";renderTiles();$("start").disabled=true;
   letterTimer=setInterval(()=>{letterRemaining--;$("timer").textContent=String(letterRemaining);if(letterRemaining<=0){stopLetterTimer();letterPhase="choose";$("answer").classList.add("blurred");$("timer").textContent="Laiks beidzies!";$("phase").textContent="Spēlētājs Nr. 1 — izvēlies vienu kvadrātu!";$("instructions").textContent="Noklikšķini uz viena kvadrāta. Pirmo un pēdējo burtu atvērt nedrīkst.";renderTiles(true);}},1000);
 }
-function chooseFreeTile(i){if(letterPhase!=="choose")return;revealed.add(i);letterPhase="guess";renderTiles();$("phase").textContent="Tagad miniet valsti!";$("instructions").textContent="Spēlētājs Nr. 1 nosauc burtu. Spēlētājs Nr. 2 to ievada un nospiež “Atklāt burtu”."; $("guess-area").style.display="block";$("letter").focus();checkLetterComplete();}
+function chooseFreeTile(i){if(letterPhase!=="choose")return;revealed.add(i);letterPhase="guess";renderTiles();$("phase").textContent="Tagad miniet valsti!";$("instructions").textContent="Spēlētājs Nr. 1 nosauc burtu. Spēlētājs Nr. 2 ievada burtu, un tas uzreiz tiek pārbaudīts."; $("guess-area").style.display="block";$("letter").focus();checkLetterComplete();}
 function revealLetter(){
   if(letterPhase!=="guess")return;const raw=$("letter").value.trim();if(!raw){$("feedback").textContent="Ievadiet vienu burtu.";return;}
   const guess=normalize(raw)[0],matches=[];[...letterAnswer].forEach((ch,i)=>{if(ch!==" "&&ch!=="-"&&normalize(ch)===guess)matches.push(i);});
@@ -247,7 +277,19 @@ function revealLetter(){
 function checkLetterComplete(){if([...letterAnswer].every((ch,i)=>ch===" "||ch==="-"||revealed.has(i)))finishLetter();}
 function finishLetter(){if(letterPhase!=="guess")return;stopLetterTimer();letterPhase="done";$("answer").classList.remove("blurred");$("answer").textContent=letterAnswer;$("phase").textContent="Valsts ir atminēta!";$("instructions").textContent="Pareizā atbilde ir atklāta. Spiediet “JAUNS”, lai sāktu nākamo kārtu.";$("guess-area").style.display="none";awardPoint();completeSessionQuestion();$("start").disabled=false;$("start").textContent=nextQuestionButtonText();renderTiles();}
 function resetLetter(){stopLetterTimer();resetSession();letterPhase="idle";$("start").textContent="JAUNS";letterAnswer="";revealed.clear();letterUsed.clear();$("answer").textContent="—";$("answer").classList.remove("blurred");$("timer").textContent="";$("phase").textContent="Nospiediet “JAUNS”, lai sāktu kārtu.";$("instructions").textContent="Spēlētājs Nr. 2 iegaumē valsts nosaukumu 10 sekundes. Pēc tam tas tiks izpludināts.";$("tiles").innerHTML="";$("guess-area").style.display="none";$("start").disabled=false;}
-$("start").onclick=startLetterRound;$("reset").onclick=resetLetter;$("reveal").onclick=revealLetter;$("letter").onkeydown=e=>{if(e.key==="Enter")revealLetter();};$("solved").onclick=()=>{if(letterPhase==="guess")finishLetter();};
+$("start").onclick=startLetterRound;$("reset").onclick=resetLetter;$("reveal").onclick=revealLetter;$("letter").oninput=()=>{if(letterPhase==="guess"&&$("letter").value.length)revealLetter();};
+$("letter").onkeydown=e=>{if(e.key==="Enter")revealLetter();};$("solved").onclick=()=>{if(letterPhase==="guess")finishLetter();};
+
+const flagIso={"Afganistāna":"AF","Albānija":"AL","Alžīrija":"DZ","Andora":"AD","Angola":"AO","Antigva un Barbuda":"AG","Argentīna":"AR","Armēnija":"AM","Austrālija":"AU","Austrija":"AT","Azerbaidžāna":"AZ","Bahamu Salas":"BS","Bahreina":"BH","Bangladeša":"BD","Barbadosa":"BB","Baltkrievija":"BY","Beļģija":"BE","Beliza":"BZ","Benina":"BJ","Butāna":"BT","Bolīvija":"BO","Bosnija un Hercegovina":"BA","Botsvāna":"BW","Brazīlija":"BR","Bruneja":"BN","Bulgārija":"BG","Burkinafaso":"BF","Burundi":"BI","Čada":"TD","Čehija":"CZ","Čīle":"CL","Dānija":"DK","Dienvidāfrika":"ZA","Dienvidkoreja":"KR","Dienvidsudāna":"SS","Dominika":"DM","Dominikāna":"DO","Ēģipte":"EG","Ekvadora":"EC","Ekvatoriālā Gvineja":"GQ","Eritreja":"ER","Etiopija":"ET","Fidži":"FJ","Filipīnas":"PH","Francija":"FR","Gajana":"GY","Gambija":"GM","Gana":"GH","Grenāda":"GD","Grieķija":"GR","Gruzija":"GE","Gvatemala":"GT","Hondurasa":"HN","Horvātija":"HR","Igaunija":"EE","Indija":"IN","Indonēzija":"ID","Irāka":"IQ","Irāna":"IR","Īrija":"IE","Islande":"IS","Itālija":"IT","Izraēla":"IL","Jamaika":"JM","Japāna":"JP","Jaunzēlande":"NZ","Jemena":"YE","Jordānija":"JO","Kambodža":"KH","Kamerūna":"CM","Kanāda":"CA","Katara":"QA","Kazahstāna":"KZ","Kenija":"KE","Kipra":"CY","Kirgizstāna":"KG","Kiribati":"KI","Kolumbija":"CO","Komoru Salas":"KM","Kongo Demokrātiskā Republika":"CD","Kongo Republika":"CG","Kostarika":"CR","Kotdivuāra":"CI","Krievija":"RU","Kuba":"CU","Kuveita":"KW","Laosa":"LA","Latvija":"LV","Lesoto":"LS","Libāna":"LB","Libērija":"LR","Lībija":"LY","Lihtenšteina":"LI","Lietuva":"LT","Luksemburga":"LU","Madagaskara":"MG","Malāvija":"MW","Malaizija":"MY","Maldīvija":"MV","Mali":"ML","Malta":"MT","Maroka":"MA","Māršala Salas":"MH","Maurīcija":"MU","Mauritānija":"MR","Meksika":"MX","Mikronēzija":"FM","Mjanma":"MM","Moldova":"MD","Monako":"MC","Mongolija":"MN","Melnkalne":"ME","Mozambika":"MZ","Namībija":"NA","Nauru":"NR","Nepāla":"NP","Nīderlande":"NL","Nigēra":"NE","Nigērija":"NG","Nikaragva":"NI","Norvēģija":"NO","Omāna":"OM","Pakistāna":"PK","Palau":"PW","Palestīna":"PS","Panama":"PA","Papua-Jaungvineja":"PG","Paragvaja":"PY","Peru":"PE","Polija":"PL","Portugāle":"PT","Ruanda":"RW","Rumānija":"RO","Salvadora":"SV","Samoa":"WS","Sanmarīno":"SM","Santome un Prinsipi":"ST","Saūda Arābija":"SA","Seišelu Salas":"SC","Senegāla":"SN","Sentkitsa un Nevisa":"KN","Sentlūsija":"LC","Sentvinsenta un Grenadīnas":"VC","Serbija":"RS","Singapūra":"SG","Sīrija":"SY","Slovākija":"SK","Slovēnija":"SI","Somālija":"SO","Somija":"FI","Spānija":"ES","Sudāna":"SD","Surinama":"SR","Esvatīni":"SZ","Šrilanka":"LK","Šveice":"CH","Zviedrija":"SE","Tadžikistāna":"TJ","Taizeme":"TH","Taivāna":"TW","Tanzānija":"TZ","Togo":"TG","Tonga":"TO","Trinidāda un Tobāgo":"TT","Tunisija":"TN","Turcija":"TR","Turkmenistāna":"TM","Tuvalu":"TV","Uganda":"UG","Ukraina":"UA","Ungārija":"HU","Urugvaja":"UY","Uzbekistāna":"UZ","Vanuatu":"VU","Vatikāns":"VA","Vācija":"DE","Venecuēla":"VE","Vjetnama":"VN","Zambija":"ZM","Zimbabve":"ZW"};
+function flagEmoji(country){const iso=flagIso[country];if(!iso)return "🏳️";return [...iso.toUpperCase()].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("");}
+let flagTimer=null,flagRemaining=30,flagPhase="idle",flagAnswer="",flagRevealed=new Set(),flagUsed=new Set();
+function stopFlagTimer(){if(flagTimer){clearInterval(flagTimer);flagTimer=null;}}
+function renderFlagTiles(){const h=$("flagTiles");h.innerHTML="";[...flagAnswer].forEach((ch,i)=>{if(ch===" "||ch==="-"){const sp=document.createElement("div");sp.className="flag-tile space";h.append(sp);return;}const el=document.createElement("div");el.className="flag-tile";if(flagRevealed.has(i)){el.classList.add("revealed");el.textContent=ch;}h.append(el);});}
+function startFlagRound(){stopFlagTimer();beginSessionQuestion();if(flagUsed.size>=letterCountries.length)flagUsed.clear();const pool=letterCountries.filter(c=>!flagUsed.has(c));flagAnswer=pool[Math.floor(Math.random()*pool.length)];flagUsed.add(flagAnswer);flagRevealed=new Set();flagPhase="playing";flagRemaining=30;$("flagDisplay").textContent=flagEmoji(flagAnswer);$("flagTimer").textContent="00:30";$("flagPhase").textContent=`Spēlētājs Nr. ${activePlayer} — atpazīsti karogu!`;$("flagFeedback").textContent="";$("flagInstructions").textContent="Ieraksti valsts nosaukuma burtus pa vienam. Pareizs burts atklāj visas tā vietas. Atbilžu variantu nav.";$("flagInputArea").style.display="block";$("flagLetter").value="";$("flagLetter").disabled=false;$("flagReveal").disabled=false;$("flagStart").disabled=true;renderFlagTiles();$("flagLetter").focus();flagTimer=setInterval(()=>{flagRemaining--;$("flagTimer").textContent=`00:${String(flagRemaining).padStart(2,"0")}`;if(flagRemaining<=0)finishFlagRound(false);},1000);}
+function submitFlagLetter(){if(flagPhase!=="playing")return;const raw=$("flagLetter").value.trim();if(!raw)return;const guess=clubNormalize(raw)[0];$("flagLetter").value="";if(!guess){$("flagFeedback").textContent="Ievadi derīgu burtu.";return;}const positions=[];[...flagAnswer].forEach((ch,i)=>{if(ch!==" "&&ch!=="-"&&clubNormalize(ch)===guess)positions.push(i);});if(!positions.length){$("flagFeedback").textContent="Šāda burta nosaukumā nav. Mēģini vēlreiz!";$("flagLetter").focus();return;}positions.forEach(i=>flagRevealed.add(i));$("flagFeedback").textContent=`Pareizi! Atklāts ${positions.length} ${positions.length===1?"burts":"burti"}.`;renderFlagTiles();const solved=[...flagAnswer].every((ch,i)=>ch===" "||ch==="-"||flagRevealed.has(i));if(solved)finishFlagRound(true);else $("flagLetter").focus();}
+function finishFlagRound(solved){if(flagPhase!=="playing")return;stopFlagTimer();flagPhase="done";$("flagLetter").disabled=true;$("flagReveal").disabled=true;$("flagPhase").textContent=solved?"Pareizi! Valsts atminēta!":"Laiks beidzies!";$("flagFeedback").textContent=`Pareizā atbilde: ${flagAnswer}`;$("flagTimer").textContent=solved?"Atminēts!":"00:00";$("flagInstructions").textContent=solved?"Lieliski! Spied “JAUNS”, lai turpinātu.":"Šoreiz nepaspēji. Spied “JAUNS”, lai turpinātu.";if(solved)awardPoint();completeSessionQuestion();$("flagStart").disabled=false;$("flagStart").textContent=nextQuestionButtonText();renderFlagTiles();}
+function resetFlagMode(){stopFlagTimer();flagPhase="idle";flagUsed.clear();flagAnswer="";flagRevealed.clear();resetSession();$("flagStart").disabled=false;$("flagStart").textContent="JAUNS";$("flagPhase").textContent="Nospiediet “JAUNS”, lai sāktu karogu minēšanu.";$("flagTimer").textContent="00:30";$("flagDisplay").textContent="🏳️";$("flagTiles").innerHTML="";$("flagInputArea").style.display="block";$("flagLetter").disabled=false;$("flagReveal").disabled=false;$("flagFeedback").textContent="";}
+$("flagStart").onclick=startFlagRound;$("flagReset").onclick=resetFlagMode;$("flagReveal").onclick=submitFlagLetter;$("flagLetter").addEventListener("input",()=>{if($("flagLetter").value.length>1)$("flagLetter").value=$("flagLetter").value.slice(-1);if(flagPhase==="playing"&&$("flagLetter").value.length)submitFlagLetter();});
 
 function stopMapTimer(){if(mapTimer){clearInterval(mapTimer);mapTimer=null;}}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -305,7 +347,15 @@ const clubTeams = [
 ["Ligue 1","Angers",77],["Ligue 1","Auxerre",108],["Ligue 1","Brest",106],["Ligue 1","Lens",116],["Ligue 1","Lille",79],
 ["Ligue 1","Lorient",97],["Ligue 1","Lyon",80],["Ligue 1","Marseille",81],["Ligue 1","Metz",112],["Ligue 1","Monaco",91],
 ["Ligue 1","Nantes",83],["Ligue 1","Nice",84],["Ligue 1","Paris Saint-Germain",85],["Ligue 1","Rennes",94],["Ligue 1","Strasbourg",95],
-["Ligue 1","Toulouse",96],["Ligue 1","Montpellier",82],["Ligue 1","Reims",93]
+["Ligue 1","Toulouse",96],["Ligue 1","Montpellier",82],["Ligue 1","Reims",93],
+
+["Eredivisie","Ajax",139],["Eredivisie","AZ Alkmaar",140],["Eredivisie","Excelsior",2566],["Eredivisie","FC Groningen",145],["Eredivisie","FC Twente",152],["Eredivisie","FC Utrecht",153],["Eredivisie","Feyenoord",142],["Eredivisie","Fortuna Sittard",143],["Eredivisie","Go Ahead Eagles",3706],["Eredivisie","Heerenveen",146],["Eredivisie","NEC Nijmegen",147],["Eredivisie","PEC Zwolle",2565],["Eredivisie","PSV",148],["Eredivisie","SC Cambuur",3736],["Eredivisie","Sparta Rotterdam",151],["Eredivisie","Telstar",3735],["Eredivisie","Willem II",156],
+
+["Belgian Pro League","Anderlecht",441],["Belgian Pro League","Antwerp",17544],["Belgian Pro League","Cercle Brugge",3610],["Belgian Pro League","Club Brugge",570],["Belgian Pro League","KAA Gent",3611],["Belgian Pro League","KV Mechelen",7879],["Belgian Pro League","OH Leuven",5579],["Belgian Pro League","Racing Genk",938],["Belgian Pro League","Royal Charleroi",3616],["Belgian Pro League","Standard Liege",559],["Belgian Pro League","Union Saint-Gilloise",5807],["Belgian Pro League","Westerlo",606],
+
+["Primeira Liga","Benfica",1929],["Primeira Liga","Braga",2994],["Primeira Liga","FC Porto",437],["Primeira Liga","Gil Vicente",3699],["Primeira Liga","Moreirense",3696],["Primeira Liga","Rio Ave",3822],["Primeira Liga","Sporting CP",2250],["Primeira Liga","Vitoria de Guimaraes",5309],["Primeira Liga","Arouca",15784],["Primeira Liga","Casa Pia",21581],["Primeira Liga","Estoril",12216],["Primeira Liga","Famalicao",12698],["Primeira Liga","Santa Clara",12215],
+
+["Championship","Birmingham City",392],["Championship","Blackburn Rovers",365],["Championship","Bolton Wanderers",358],["Championship","Bristol City",333],["Championship","Cardiff City",347],["Championship","Charlton Athletic",372],["Championship","Derby County",374],["Championship","Lincoln City",314],["Championship","Middlesbrough",369],["Championship","Millwall",391],["Championship","Norwich City",381],["Championship","Portsmouth",385],["Championship","Preston North End",394],["Championship","Queens Park Rangers",334],["Championship","Sheffield United",398],["Championship","Stoke City",336],["Championship","Swansea City",318],["Championship","Watford",395],["Championship","West Bromwich Albion",383],["Championship","Wrexham",352]
 ];
 let clubTimer=null,clubRemaining=30,clubPhase="idle",clubAnswer=null,clubRevealed=new Set(),clubUsed=new Set();
 function stopClubTimer(){if(clubTimer){clearInterval(clubTimer);clubTimer=null;}}
@@ -332,7 +382,8 @@ const clubLogoAliases={
   "Paris Saint-Germain":["PSG"],"Lorient":["FC Lorient"],"Monaco":["AS Monaco"]
 };
 const leagueCatalogNames={
-  "Premier League":"Premier League","La Liga":"La Liga","Bundesliga":"Bundesliga","Serie A":"Serie A","Ligue 1":"Ligue 1"
+  "Premier League":"Premier League","La Liga":"La Liga","Bundesliga":"Bundesliga","Serie A":"Serie A","Ligue 1":"Ligue 1",
+  "Eredivisie":"Eredivisie","Belgian Pro League":"Belgian Pro League","Primeira Liga":"Liga Portugal","Championship":"Premier League"
 };
 async function resolveClubLogo(team,league){
   const manifest=await loadClubLogoManifest();
@@ -347,6 +398,8 @@ async function resolveClubLogo(team,league){
     });
   }
   if(match&&match.source_logo)return match.source_logo;
+  // ESPN team IDs in the catalog provide a direct official-logo fallback for added leagues.
+  if(clubAnswer&&clubAnswer[2])return `https://a.espncdn.com/i/teamlogos/soccer/500/${clubAnswer[2]}.png`;
   return "";
 }
 function clubNormalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();}
@@ -387,7 +440,7 @@ async function startClubRound(){
     $("clubFeedback").textContent="Šim klubam emblēma katalogā nav atrasta.";
   }
   $("clubTimer").textContent="00:30";$("clubPhase").textContent=`Spēlētājs Nr. ${activePlayer} — atpazīsti klubu!`;
-  $("clubFeedback").textContent="";$("clubInstructions").textContent="Ieraksti kluba nosaukuma burtus pa vienam. Pareizs burts atklāj visas tā vietas. Atbilžu variantu nav.";
+  $("clubFeedback").textContent="";$("clubInstructions").textContent="Ieraksti kluba nosaukuma burtus pa vienam. Katrs burts tiek pārbaudīts uzreiz. Atbilžu variantu nav.";
   $("clubInputArea").style.display="block";$("clubLetter").value="";$("clubLetter").disabled=false;$("clubReveal").disabled=false;
   $("clubStart").disabled=true;$("clubStart").textContent="JAUNS";
   renderClubTiles();$("clubLetter").focus();
@@ -436,7 +489,7 @@ function resetClubMode(){
 $("clubStart").onclick=startClubRound;$("clubReset").onclick=resetClubMode;
 $("clubReveal").onclick=submitClubLetter;
 $("clubLetter").onkeydown=e=>{if(e.key==="Enter")submitClubLetter();};
-$("clubLetter").addEventListener("input",()=>{if($("clubLetter").value.length>1)$("clubLetter").value=$("clubLetter").value.slice(-1);});
+$("clubLetter").addEventListener("input",()=>{if($("clubLetter").value.length>1)$("clubLetter").value=$("clubLetter").value.slice(-1);if(clubPhase==="playing"&&$("clubLetter").value.length)submitClubLetter();});
 
 })();
 </script>
