@@ -205,9 +205,11 @@ function completeSessionQuestion(){
   if(questionsInTurn>=10)turnComplete=true;
   updateSessionUI();
 }
-function awardPoint(){
-  if(activePlayer===1){p1++;$("p1").textContent=p1;}
-  else{p2++;$("p2").textContent=p2;}
+function awardPoint(points=1){
+  const earned=Math.max(0,Math.floor(Number(points)||0));
+  if(activePlayer===1){p1+=earned;$("p1").textContent=p1;}
+  else{p2+=earned;$("p2").textContent=p2;}
+  return earned;
 }
 function resetSession(){
   p1=0;p2=0;activePlayer=1;questionsInTurn=0;turnComplete=false;questionAnswered=false;
@@ -287,7 +289,7 @@ function stopFlagTimer(){if(flagTimer){clearInterval(flagTimer);flagTimer=null;}
 function renderFlagTiles(){const h=$("flagTiles");h.innerHTML="";[...flagAnswer].forEach((ch,i)=>{if(ch===" "||ch==="-"){const sp=document.createElement("div");sp.className="flag-tile space";h.append(sp);return;}const el=document.createElement("div");el.className="flag-tile";if(flagRevealed.has(i)){el.classList.add("revealed");el.textContent=ch;}h.append(el);});}
 function startFlagRound(){stopFlagTimer();beginSessionQuestion();if(flagUsed.size>=letterCountries.length)flagUsed.clear();const pool=letterCountries.filter(c=>!flagUsed.has(c));flagAnswer=pool[Math.floor(Math.random()*pool.length)];flagUsed.add(flagAnswer);flagRevealed=new Set();flagPhase="playing";flagRemaining=30;$("flagDisplay").textContent=flagEmoji(flagAnswer);$("flagTimer").textContent="00:30";$("flagPhase").textContent=`Spēlētājs Nr. ${activePlayer} — atpazīsti karogu!`;$("flagFeedback").textContent="";$("flagInstructions").textContent="Ieraksti valsts nosaukuma burtus pa vienam. Pareizs burts atklāj visas tā vietas. Atbilžu variantu nav.";$("flagInputArea").style.display="block";$("flagLetter").value="";$("flagLetter").disabled=false;$("flagReveal").disabled=false;$("flagStart").disabled=true;renderFlagTiles();$("flagLetter").focus();flagTimer=setInterval(()=>{flagRemaining--;$("flagTimer").textContent=`00:${String(flagRemaining).padStart(2,"0")}`;if(flagRemaining<=0)finishFlagRound(false);},1000);}
 function submitFlagLetter(){if(flagPhase!=="playing")return;const raw=$("flagLetter").value.trim();if(!raw)return;const guess=clubNormalize(raw)[0];$("flagLetter").value="";if(!guess){$("flagFeedback").textContent="Ievadi derīgu burtu.";return;}const positions=[];[...flagAnswer].forEach((ch,i)=>{if(ch!==" "&&ch!=="-"&&clubNormalize(ch)===guess)positions.push(i);});if(!positions.length){$("flagFeedback").textContent="Šāda burta nosaukumā nav. Mēģini vēlreiz!";$("flagLetter").focus();return;}positions.forEach(i=>flagRevealed.add(i));$("flagFeedback").textContent=`Pareizi! Atklāts ${positions.length} ${positions.length===1?"burts":"burti"}.`;renderFlagTiles();const solved=[...flagAnswer].every((ch,i)=>ch===" "||ch==="-"||flagRevealed.has(i));if(solved)finishFlagRound(true);else $("flagLetter").focus();}
-function finishFlagRound(solved){if(flagPhase!=="playing")return;stopFlagTimer();flagPhase="done";$("flagLetter").disabled=true;$("flagReveal").disabled=true;$("flagPhase").textContent=solved?"Pareizi! Valsts atminēta!":"Laiks beidzies!";$("flagFeedback").textContent=`Pareizā atbilde: ${flagAnswer}`;$("flagTimer").textContent=solved?"Atminēts!":"00:00";$("flagInstructions").textContent=solved?"Lieliski! Spied “JAUNS”, lai turpinātu.":"Šoreiz nepaspēji. Spied “JAUNS”, lai turpinātu.";if(solved)awardPoint();completeSessionQuestion();$("flagStart").disabled=false;$("flagStart").textContent=nextQuestionButtonText();renderFlagTiles();}
+function finishFlagRound(solved){if(flagPhase!=="playing")return;stopFlagTimer();flagPhase="done";$("flagLetter").disabled=true;$("flagReveal").disabled=true;$("flagPhase").textContent=solved?"Pareizi! Valsts atminēta!":"Laiks beidzies!";$("flagFeedback").textContent=`Pareizā atbilde: ${flagAnswer}`;$("flagTimer").textContent=solved?"Atminēts!":"00:00";$("flagInstructions").textContent=solved?"Lieliski! Spied “JAUNS”, lai turpinātu.":"Šoreiz nepaspēji. Spied “JAUNS”, lai turpinātu.";if(solved){const earned=awardPoint(flagRemaining);$("flagFeedback").textContent=`Pareizā atbilde: ${flagAnswer} · +${earned} punkti`;}completeSessionQuestion();$("flagStart").disabled=false;$("flagStart").textContent=nextQuestionButtonText();renderFlagTiles();}
 function resetFlagMode(){stopFlagTimer();flagPhase="idle";flagUsed.clear();flagAnswer="";flagRevealed.clear();resetSession();$("flagStart").disabled=false;$("flagStart").textContent="JAUNS";$("flagPhase").textContent="Nospiediet “JAUNS”, lai sāktu karogu minēšanu.";$("flagTimer").textContent="00:30";$("flagDisplay").textContent="🏳️";$("flagTiles").innerHTML="";$("flagInputArea").style.display="block";$("flagLetter").disabled=false;$("flagReveal").disabled=false;$("flagFeedback").textContent="";}
 $("flagStart").onclick=startFlagRound;$("flagReset").onclick=resetFlagMode;$("flagReveal").onclick=submitFlagLetter;$("flagLetter").addEventListener("input",()=>{if($("flagLetter").value.length>1)$("flagLetter").value=$("flagLetter").value.slice(-1);if(flagPhase==="playing"&&$("flagLetter").value.length)submitFlagLetter();});
 
@@ -311,13 +313,13 @@ function startMapRound(){
   $("mapStart").disabled=true;
   mapTimer=setInterval(()=>{mapRemaining--;$("mapTimer").textContent=`00:${String(mapRemaining).padStart(2,"0")}`;if(mapRemaining<=0){stopMapTimer();mapPhase="done";setMapOptionsDisabled(true);revealMapResult(-1);}},1000);
 }
-function chooseMapAnswer(i){if(mapPhase!=="playing")return;stopMapTimer();mapPhase="done";setMapOptionsDisabled(true);const correct=mapOptions[i]===mapAnswer.name;if(correct){awardPoint();}revealMapResult(i,correct);}
+function chooseMapAnswer(i){if(mapPhase!=="playing")return;stopMapTimer();mapPhase="done";setMapOptionsDisabled(true);const correct=mapOptions[i]===mapAnswer.name;if(correct){awardPoint(mapRemaining);}revealMapResult(i,correct);}
 function revealMapResult(chosen,correct=false){
   const buttons=[...document.querySelectorAll("#mapOptions .option")];
   buttons.forEach((b,i)=>{if(mapOptions[i]===mapAnswer.name)b.classList.add("correct");else if(i===chosen&&!correct)b.classList.add("wrong");});
   $("mapTimer").textContent=chosen===-1?"Laiks beidzies!":"Atbilde iesniegta";
   $("mapPhase").textContent=correct?"Pareizi! Lieliski!":chosen===-1?"Laiks beidzies!":"Nepareizi!";
-  $("mapFeedback").textContent=`Pareizā atbilde: ${mapAnswer.name}`;
+  $("mapFeedback").textContent=`Pareizā atbilde: ${mapAnswer.name}${correct?` · +${mapRemaining} punkti`:""}`;
   completeSessionQuestion();$("mapStart").disabled=false;$("mapStart").textContent=nextQuestionButtonText();$("mapNext").classList.add("hidden");
 }
 function resetMap(){stopMapTimer();resetSession();mapPhase="idle";$("mapStart").textContent="JAUNS";mapUsed.clear();mapAnswer=null;$("countryPath").setAttribute("d","");$("mapTimer").textContent="";$("mapPhase").textContent="Nospiediet “JAUNS”, lai sāktu jaunu kārtu.";$("mapFeedback").textContent="";$("mapNext").classList.add("hidden");$("mapStart").disabled=false;document.querySelectorAll("#mapOptions .option").forEach(b=>{b.disabled=true;b.className="option";b.textContent="Atbildes variants";});}
@@ -473,7 +475,7 @@ function finishClubRound(solved){
   $("clubFeedback").textContent=`Pareizā atbilde: ${clubAnswer[1]}`;
   $("clubInstructions").textContent=solved?"Lieliski! Spied “JAUNS”, lai turpinātu.":"Šoreiz nepaspēji. Spied “JAUNS”, lai turpinātu.";
   $("clubTimer").textContent=solved?"Atminēts!":"00:00";
-  if(solved)awardPoint();
+  if(solved){const earned=awardPoint(clubRemaining);$("clubFeedback").textContent=`Pareizā atbilde: ${clubAnswer[1]} · +${earned} punkti`;}
   completeSessionQuestion();
   $("clubStart").disabled=false;$("clubStart").textContent=nextQuestionButtonText();
   renderClubTiles();
